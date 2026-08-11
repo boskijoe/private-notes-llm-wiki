@@ -1,0 +1,86 @@
+# ============================================================
+# PRIVATE DATA — never commit these
+# ============================================================
+
+# Your real Obsidian vault (set path in .env)
+vault/
+obsidian_vault/
+my_notes/
+private_notes/
+*.private.md
+
+# Generated wiki output (rebuilt from notes — not source code)
+data/sample_wiki/
+wiki_output/
+
+# ============================================================
+# SECRETS
+# ============================================================
+
+.env
+*.env
+secrets.json
+
+# ============================================================
+# PYTHON
+# ============================================================
+
+# Virtual environment
+.venv/
+venv/
+env/
+ENV/
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ============================================================
+# EDITORS & OS
+# ============================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ============================================================
+# MISC
+# ============================================================
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Jupyter notebooks (not used yet, but common)
+.ipynb_checkpoints/

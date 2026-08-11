@@ -1,0 +1,19 @@
+# ============================================================
+# requirements.txt
+# Install with: pip install -r requirements.txt
+# ============================================================
+
+# Load .env files into environment variables
+python-dotenv==1.0.1
+
+# HTTP requests (used to call Ollama local API)
+requests==2.32.3
+
+# Markdown parsing (Phase 2+)
+# markdown==3.6
+
+# Pretty terminal output (optional, nice to have)
+# rich==13.7.1
+
+# Testing (Phase 9+)
+# pytest==8.2.0
