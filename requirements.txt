@@ -6,13 +6,18 @@
 # Load .env files into environment variables
 python-dotenv==1.0.1
 
-# HTTP requests (used to call Ollama local API)
+# HTTP requests — used to call Ollama local API (Phase 3)
 requests==2.32.3
+
+# YAML parser — used to read Obsidian note frontmatter (Phase 2)
+pyyaml==6.0.2
+
+# Uncomment these as you reach each phase:
 
 # Markdown parsing (Phase 2+)
 # markdown==3.6
 
-# Pretty terminal output (optional, nice to have)
+# Pretty terminal output
 # rich==13.7.1
 
 # Testing (Phase 9+)
