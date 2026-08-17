@@ -20,7 +20,7 @@ from app.config import WIKI_OUTPUT_PATH        # Where wiki pages are saved
 from app.load_notes import load_notes          # Reads .md files from the vault
 from app.extract_concepts import extract       # Calls LLM to pull out topics/concepts
 from app.generate_wiki_page import generate_page, save_page  # Builds + saves wiki page
-
+from app.privacy_classifier import classify  # Phase 8: skip private notes
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Main pipeline
@@ -47,6 +47,7 @@ def build(vault_path=None) -> dict:
 
     processed = 0           # Incremented each time a note is fully saved
     failed = 0              # Incremented whenever any stage errors out
+    skipped   = 0   # Notes intentionally blocked by the privacy classifier
     pages = []              # Grows as pages are saved; returned at the end
     notes_with_concepts = []  # Paired (note, concepts) for building the index
 
@@ -54,6 +55,14 @@ def build(vault_path=None) -> dict:
         # `title` comes from frontmatter if present, otherwise from the filename
         title = note.get("title", note["filename"])
         print(f"[{i}/{total}] {title}")
+
+        # ── Privacy check — must pass before any LLM processing ──────────────
+        privacy = classify(note)
+        if privacy["status"] == "private":
+            reasons = ", ".join(privacy["reasons"])
+            print(f"  ⚠ Skipped (private) — {reasons}")
+            skipped += 1
+            continue  # Do not extract, generate, or save this note
 
         # ── 2. Extract concepts with the local LLM ───────────────────────────
         try:
@@ -111,7 +120,7 @@ def build(vault_path=None) -> dict:
     if failed > 0:
         print(f"   ⚠  {failed} note(s) had errors — check the output above")
 
-    return {"processed": processed, "failed": failed, "pages": pages}
+    return {"processed": processed, "skipped": skipped, "failed": failed, "pages": pages}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
