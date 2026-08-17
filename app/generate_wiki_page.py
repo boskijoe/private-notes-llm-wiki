@@ -142,7 +142,7 @@ def save_page(content: str, title: str) -> Path:
 
 # ── Main function ─────────────────────────────────────────────────────────────
 
-def generate_page(note: dict, concepts: dict) -> str:
+def generate_page(note: dict, concepts: dict, client: str = "local") -> str:
     """
     Generate a full wiki page for a note.
 
@@ -155,7 +155,13 @@ def generate_page(note: dict, concepts: dict) -> str:
     -------
     str — complete Markdown wiki page content.
     """
-    insight = generate(build_insight_prompt(note["body"], concepts))
+    prompt = build_insight_prompt(note["body"], concepts)
+    # Route to the right inference backend based on the privacy decision
+    if client == "cloud":
+        from app import cloud_client
+        insight = cloud_client.generate(prompt)
+    else:
+        insight = generate(prompt)
     return assemble_page(note, concepts, insight)
 
 

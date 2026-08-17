@@ -21,6 +21,7 @@ from app.load_notes import load_notes          # Reads .md files from the vault
 from app.extract_concepts import extract       # Calls LLM to pull out topics/concepts
 from app.generate_wiki_page import generate_page, save_page  # Builds + saves wiki page
 from app.privacy_classifier import classify  # Phase 8: skip private notes
+from app.router import route
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Main pipeline
@@ -64,9 +65,12 @@ def build(vault_path=None) -> dict:
             skipped += 1
             continue  # Do not extract, generate, or save this note
 
+        # Ask the router which inference backend should handle this note
+        destination = route(privacy["status"])
+
         # ── 2. Extract concepts with the local LLM ───────────────────────────
         try:
-            concepts = extract(note)
+            concepts = extract(note, client=destination)
             print(f"  ✓ Concepts extracted")
         except Exception as e:
             # A single bad note should not kill the whole build.
@@ -77,7 +81,7 @@ def build(vault_path=None) -> dict:
 
         # ── 3. Generate the full wiki page content ───────────────────────────
         try:
-            page_content = generate_page(note, concepts)
+            page_content = generate_page(note, concepts, client=destination)
         except Exception as e:
             print(f"  ✗ Page generation failed: {e}")
             failed += 1

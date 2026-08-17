@@ -34,6 +34,11 @@ WIKI_OUTPUT_PATH: Path = PROJECT_ROOT / _raw_wiki
 OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3")
 
+# --- Phase 10: Cloud routing ---
+CLOUD_BASE_URL = os.getenv("CLOUD_BASE_URL", "https://api.ollama.com")
+CLOUD_MODEL    = os.getenv("CLOUD_MODEL", "gemma4:cloud")
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "")   # from ollama.com/settings/keys
+
 # ── Privacy gate ──────────────────────────────────────────────────────────────
 
 # When False (default), all LLM calls go to Ollama only.
@@ -55,6 +60,9 @@ if __name__ == "__main__":
     print(f"  OLLAMA_MODEL     : {OLLAMA_MODEL}")
     print(f"  USE_CLOUD        : {USE_CLOUD}")
     print(f"  LOG_LEVEL        : {LOG_LEVEL}")
+    print(f"CLOUD_BASE_URL: {CLOUD_BASE_URL}")
+    print(f"CLOUD_MODEL:    {CLOUD_MODEL}")
+    print(f"OLLAMA_API_KEY: {'set ✓' if OLLAMA_API_KEY else 'not set'}")
 
     if not VAULT_PATH.exists():
         print(f"\n⚠️  VAULT_PATH does not exist yet: {VAULT_PATH}")

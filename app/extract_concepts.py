@@ -79,7 +79,7 @@ def parse_response(response: str) -> dict:
 
 # ── Main function ─────────────────────────────────────────────────────────────
 
-def extract(note: dict) -> dict:
+def extract(note: dict, client: str = "local") -> dict:
     """
     Extract concepts and summary from a note dict.
 
@@ -94,7 +94,12 @@ def extract(note: dict) -> dict:
         Concepts dict: {summary, topics, concepts, entities}.
     """
     prompt = build_prompt(note["body"])
-    response = generate(prompt)
+    # Route to the right inference backend based on the privacy decision
+    if client == "cloud":
+        from app import cloud_client
+        response = cloud_client.generate(prompt)
+    else:
+        response = generate(prompt)
     return parse_response(response)
 
 
