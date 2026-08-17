@@ -1,0 +1,24 @@
+{
+  "note": "local-llms-ollama.md",
+  "expected": {
+    "summary_keywords": [
+      "ollama",
+      "local",
+      "model",
+      "language"
+    ],
+    "topics": [
+      "Ollama",
+      "Local LLMs",
+      "Language Models",
+      "Python",
+      "API"
+    ],
+    "concepts": [
+      "local inference",
+      "model serving",
+      "api integration",
+      "privacy"
+    ]
+  }
+}

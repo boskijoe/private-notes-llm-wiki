@@ -1,0 +1,24 @@
+{
+  "note": "python-basics.md",
+  "expected": {
+    "summary_keywords": [
+      "python",
+      "programming",
+      "variables",
+      "functions"
+    ],
+    "topics": [
+      "Python",
+      "Programming",
+      "Variables",
+      "Functions",
+      "Control Flow"
+    ],
+    "concepts": [
+      "variable assignment",
+      "function definition",
+      "loops",
+      "data types"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "note": "obsidian-markdown-notes.md",
+  "expected": {
+    "summary_keywords": [
+      "obsidian",
+      "markdown",
+      "notes",
+      "vault"
+    ],
+    "topics": [
+      "Obsidian",
+      "Markdown",
+      "Note-taking",
+      "PKM",
+      "Frontmatter"
+    ],
+    "concepts": [
+      "wikilinks",
+      "yaml frontmatter",
+      "personal knowledge management",
+      "vault structure"
+    ]
+  }
+}
