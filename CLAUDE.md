@@ -11,7 +11,7 @@ A **local-first, privacy-preserving LLM assistant** that:
 - Reads Markdown notes from an Obsidian vault
 - Extracts concepts, topics, and summaries using a local LLM (Ollama)
 - Generates linked Markdown wiki pages
-- Keeps all private data on the local machine
+- Keeps all private data on the local machine by default
 
 Architectural north star: Karpathy's LLM Wiki pattern.
   Layer 1 — Raw sources (immutable `.md` notes in vault)
@@ -23,7 +23,7 @@ Architectural north star: Karpathy's LLM Wiki pattern.
 ## Developer profile
 
 - Python beginner+ / early intermediate
-- GitHub beginner
+- GitHub beginner (familiar with add / commit / push)
 - Terminal basics only
 - Familiar with Markdown and Obsidian
 - Local LLMs beginner (Ollama with llama3.2:1b)
@@ -69,6 +69,7 @@ Architectural north star: Karpathy's LLM Wiki pattern.
 | `data/sample_notes/` | Fake notes for dev — OK to commit |
 | `data/sample_wiki/` | Generated wiki output — do NOT commit (gitignored) |
 | `docs/` | Human-readable project documentation |
+| `evals/` | Evaluation scripts and gold standard JSON — OK to commit |
 | `tests/` | Simple test scripts |
 | `.env` | Local secrets and paths — NEVER commit |
 
@@ -79,8 +80,9 @@ Architectural north star: Karpathy's LLM Wiki pattern.
 - `VAULT_PATH` comes from `.env` only — never hardcoded.
 - `data/sample_notes/` contains only fake, non-sensitive notes.
 - `data/sample_wiki/` is in `.gitignore`.
+- `classify()` from `privacy_classifier.py` runs before any LLM call in `build_wiki.py`.
 - No function should POST raw note content to an external URL unless
-  it is explicitly behind `USE_CLOUD=true` in `.env`.
+  it is explicitly behind `USE_CLOUD=true` in `.env` AND the note is classified `public`.
 
 ---
 
@@ -93,17 +95,21 @@ Architectural north star: Karpathy's LLM Wiki pattern.
 | `ollama_client.py` | ✅ Done | POSTs to Ollama API, returns text response |
 | `extract_concepts.py` | ✅ Done | Extracts summary/topics/concepts/entities via LLM |
 | `generate_wiki_page.py` | ✅ Done | Generates + saves Markdown wiki pages |
-| `build_wiki.py` | 🔜 Phase 6 | Full pipeline over all notes + index.md + log.md |
-| `query_wiki.py` | ⬜ Phase 7 | Keyword search over wiki output |
+| `build_wiki.py` | ✅ Done | Full pipeline: load → classify → extract → generate → save |
+| `query_wiki.py` | ✅ Done | Keyword search over wiki output, ranked results |
+| `privacy_classifier.py` | ✅ Done | Tags notes public/internal/private before any LLM call |
+| `router.py` | ⬜ Phase 10 | Routes notes to local or cloud model based on privacy status |
+| `cloud_client.py` | ⬜ Phase 10 | Sends prompts to Anthropic API (public notes only) |
 
 ---
 
 ## Current phase
 
-**Phase 6 — Full pipeline (`build_wiki.py`)** 🔜
+**Phase 9 — Evaluation Set** 🔜
 
-Goal: `python -m app.build_wiki` processes all notes, generates all wiki pages,
-writes `index.md` (page catalog) and appends to `log.md`.
+Goal: create `evals/` folder with hand-crafted gold standards for 3 sample notes,
+implement `evals/run_evals.py` to score `extract()` output against them.
+No LLM needed to run evals — pure Python comparison.
 
 ---
 
@@ -111,12 +117,17 @@ writes `index.md` (page catalog) and appends to `log.md`.
 
 ```bash
 source .venv/bin/activate
-python -m app.config           # verify paths
-python -m app.load_notes       # test note loading
-python -m app.ollama_client    # test Ollama connection (ollama serve must be running)
-python -m app.extract_concepts # test concept extraction
-python -m app.generate_wiki_page  # test wiki page generation
-python -m app.build_wiki       # Phase 6: run full pipeline
+ollama serve                          # separate terminal tab — needed for LLM calls
+
+python -m app.config                  # verify paths
+python -m app.load_notes              # test note loading
+python -m app.ollama_client           # test Ollama connection
+python -m app.extract_concepts        # test concept extraction
+python -m app.generate_wiki_page      # test wiki page generation
+python -m app.privacy_classifier      # test privacy classification
+python -m app.build_wiki              # run full pipeline
+python -m app.query_wiki "term"       # search wiki output
+python -m evals.run_evals             # Phase 9: score extraction quality
 ```
 
 ---
@@ -126,7 +137,7 @@ python -m app.build_wiki       # Phase 6: run full pipeline
 ```bash
 git add -A
 git commit -m "Phase N: short description"
-git push
+git push origin main
 ```
 
 ---
@@ -140,3 +151,5 @@ git push
 - Do not hardcode any real file paths.
 - Do not send content from `VAULT_PATH` to any external API.
 - Do not run with `python app/module.py` — always use `python -m app.module`.
+- Do not put the privacy classifier inside `load_notes.py` — it is a pure reader.
+- Do not put a cloud gate inside `ollama_client.py` — it handles text prompts, not note routing.
