@@ -82,6 +82,16 @@ SENSITIVE_KEYWORDS = [
     "credit card",
 ]
 
+# Notes that reference project-specific or company-internal context.
+# Safe to process locally — should never be routed to cloud models.
+INTERNAL_KEYWORDS = [
+    "internal only",
+    "company confidential",
+    "do not share",
+    "proprietary",
+    "internal project",
+    "team only",
+]
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Public API
@@ -105,6 +115,7 @@ def classify(note: dict) -> dict:
         e.g. ['frontmatter tag "private"'] or ['email address'].
     """
     reasons = []
+    status  = "public"  # Default — overridden by whichever check fires first
 
     # Normalise the body to lowercase once — reused in checks 2 and 3
     body       = note.get("body", "")
@@ -138,7 +149,22 @@ def classify(note: dict) -> dict:
                 reasons.append(f'keyword "{keyword}"')
                 break  # First keyword match is enough
 
-    status = "private" if reasons else "safe"
+    # ── Check 4: internal keywords ────────────────────────────────────────────
+    # Only runs if the note isn't already flagged as private.
+    # "internal" means: process locally, never send to cloud.
+    if not reasons:
+        for keyword in INTERNAL_KEYWORDS:
+            if keyword in body_lower:
+                reasons.append(f'keyword "{keyword}"')
+                status = "internal"   # Override before the return below
+                break
+
+    # Re-derive status now that check 4 may have set it
+    if not reasons:
+        status = "public"
+    elif status != "internal":
+        status = "private"
+
     return {"status": status, "reasons": reasons}
 
 
@@ -162,7 +188,7 @@ if __name__ == "__main__":
             result  = classify(note)
             title   = note.get("title", note["filename"])
             status  = result["status"].upper()
-            icon    = "✓" if status == "SAFE" else "⚠"
+            icon = "✓" if status == "PUBLIC" else ("〜" if status == "INTERNAL" else "⚠")
             reasons = ", ".join(result["reasons"]) if result["reasons"] else "none"
 
             print(f"[{i}] {note['filename']}")
